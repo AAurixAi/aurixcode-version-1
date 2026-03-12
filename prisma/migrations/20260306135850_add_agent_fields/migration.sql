@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE "Agent" ADD COLUMN     "greeting" TEXT,
+ADD COLUMN     "maxTokens" INTEGER NOT NULL DEFAULT 150,
+ADD COLUMN     "totalCalls" INTEGER NOT NULL DEFAULT 0,
+ALTER COLUMN "temperature" SET DEFAULT 0.7;

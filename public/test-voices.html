@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Browser Voices - AURIX AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+        }
+        
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+        
+        select, textarea, input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 15px;
+            font-family: inherit;
+        }
+        
+        select:focus, textarea:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .voice-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            background: white;
+        }
+        
+        .voice-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #667eea;
+        }
+        
+        .voice-info {
+            flex: 1;
+        }
+        
+        .voice-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+        
+        .voice-lang {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .test-btn {
+            padding: 8px 16px;
+            font-size: 14px;
+            background: #10b981;
+        }
+        
+        .test-btn:hover {
+            background: #059669;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .language-filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .lang-btn {
+            padding: 8px 16px;
+            font-size: 14px;
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+        
+        .lang-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .controls input {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            color: #92400e;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎙️ Browser Voice Tester</h1>
+        <p class="subtitle">Test all available voices on your system - 100% FREE</p>
+        
+        <div class="alert">
+            <strong>💡 Tip:</strong> This shows ALL voices available on your Windows system. Different browsers may have different voices. Chrome/Edge usually have the most options.
+        </div>
+        
+        <div class="section">
+            <h2>📊 Voice Statistics</h2>
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalVoices">0</div>
+                    <div class="stat-label">Total Voices</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="hindiVoices">0</div>
+                    <div class="stat-label">Hindi Voices</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="englishVoices">0</div>
+                    <div class="stat-label">English (India)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="tamilVoices">0</div>
+                    <div class="stat-label">Tamil Voices</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="teluguVoices">0</div>
+                    <div class="stat-label">Telugu Voices</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>🎤 Quick Test</h2>
+            
+            <label>Select Language:</label>
+            <select id="languageSelect">
+                <option value="all">All Languages</option>
+                <option value="hi">Hindi (हिन्दी)</option>
+                <option value="en-IN">English (India)</option>
+                <option value="ta">Tamil (தமிழ்)</option>
+                <option value="te">Telugu (తెలుగు)</option>
+                <option value="bn">Bengali (বাংলা)</option>
+                <option value="mr">Marathi (मराठी)</option>
+                <option value="kn">Kannada (ಕನ್ನಡ)</option>
+                <option value="ml">Malayalam (മലയാളം)</option>
+                <option value="gu">Gujarati (ગુજરાતી)</option>
+                <option value="pa">Punjabi (ਪੰਜਾਬੀ)</option>
+            </select>
+            
+            <label>Select Voice:</label>
+            <select id="voiceSelect">
+                <option value="">Loading voices...</option>
+            </select>
+            
+            <label>Test Text:</label>
+            <textarea id="testText" placeholder="Enter text to speak...">Hello! I am your AI assistant. How can I help you today?</textarea>
+            
+            <div class="controls">
+                <label>Speed: <span id="rateValue">1.0</span></label>
+                <input type="range" id="rateSlider" min="0.5" max="2" step="0.1" value="1">
+            </div>
+            
+            <div class="controls">
+                <label>Pitch: <span id="pitchValue">1.0</span></label>
+                <input type="range" id="pitchSlider" min="0.5" max="2" step="0.1" value="1">
+            </div>
+            
+            <button onclick="speak()">🔊 Speak</button>
+            <button onclick="stop()">⏹️ Stop</button>
+            <button onclick="testAllVoices()">🎯 Test All Voices</button>
+        </div>
+        
+        <div class="section">
+            <h2>📋 All Available Voices</h2>
+            <div class="language-filter" id="languageFilter"></div>
+            <div class="voice-list" id="voiceList">
+                <p style="text-align: center; color: #666;">Loading voices...</p>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>ℹ️ How to Use</h2>
+            <ol style="color: #666; line-height: 1.8;">
+                <li>Select a language from the dropdown</li>
+                <li>Choose a voice (male/female options will appear)</li>
+                <li>Enter text in that language</li>
+                <li>Click "Speak" to hear the voice</li>
+                <li>Adjust speed and pitch as needed</li>
+                <li>Click "Test All Voices" to hear all voices say the same text</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        let voices = [];
+        let currentFilter = 'all';
+        
+        // Sample texts for different languages
+        const sampleTexts = {
+            'hi': 'नमस्ते! मैं आपका AI सहायक हूं। मैं आपकी कैसे मदद कर सकता हूं?',
+            'en-IN': 'Hello! I am your AI assistant. How can I help you today?',
+            'ta': 'வணக்கம்! நான் உங்கள் AI உதவியாளர். இன்று நான் உங்களுக்கு எப்படி உதவ முடியும்?',
+            'te': 'నమస్కారం! నేను మీ AI సహాయకుడిని. ఈరోజు నేను మీకు ఎలా సహాయం చేయగలను?',
+            'bn': 'নমস্কার! আমি আপনার AI সহায়ক। আজ আমি আপনাকে কীভাবে সাহায্য করতে পারি?',
+            'mr': 'नमस्कार! मी तुमचा AI सहाय्यक आहे. आज मी तुम्हाला कशी मदत करू शकतो?',
+            'kn': 'ನಮಸ್ಕಾರ! ನಾನು ನಿಮ್ಮ AI ಸಹಾಯಕ. ಇಂದು ನಾನು ನಿಮಗೆ ಹೇಗೆ ಸಹಾಯ ಮಾಡಬಹುದು?',
+            'ml': 'നമസ്കാരം! ഞാൻ നിങ്ങളുടെ AI സഹായി. ഇന്ന് ഞാൻ നിങ്ങളെ എങ്ങനെ സഹായിക്കും?',
+            'gu': 'નમસ્તે! હું તમારો AI સહાયક છું. આજે હું તમને કેવી રીતે મદદ કરી શકું?',
+            'pa': 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ ਤੁਹਾਡਾ AI ਸਹਾਇਕ ਹਾਂ। ਅੱਜ ਮੈਂ ਤੁਹਾਡੀ ਕਿਵੇਂ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ?'
+        };
+        
+        // Load voices
+        function loadVoices() {
+            voices = speechSynthesis.getVoices();
+            console.log('Loaded voices:', voices.length);
+            
+            if (voices.length > 0) {
+                updateVoiceList();
+                updateVoiceSelect();
+                updateStats();
+                createLanguageFilters();
+            }
+        }
+        
+        // Update statistics
+        function updateStats() {
+            document.getElementById('totalVoices').textContent = voices.length;
+            document.getElementById('hindiVoices').textContent = voices.filter(v => v.lang.startsWith('hi')).length;
+            document.getElementById('englishVoices').textContent = voices.filter(v => v.lang === 'en-IN').length;
+            document.getElementById('tamilVoices').textContent = voices.filter(v => v.lang.startsWith('ta')).length;
+            document.getElementById('teluguVoices').textContent = voices.filter(v => v.lang.startsWith('te')).length;
+        }
+        
+        // Create language filter buttons
+        function createLanguageFilters() {
+            const languages = [...new Set(voices.map(v => v.lang.split('-')[0]))].sort();
+            const filterDiv = document.getElementById('languageFilter');
+            
+            filterDiv.innerHTML = `
+                <button class="lang-btn active" onclick="filterVoices('all')">All (${voices.length})</button>
+            `;
+            
+            languages.forEach(lang => {
+                const count = voices.filter(v => v.lang.startsWith(lang)).length;
+                filterDiv.innerHTML += `
+                    <button class="lang-btn" onclick="filterVoices('${lang}')">${lang.toUpperCase()} (${count})</button>
+                `;
+            });
+        }
+        
+        // Filter voices by language
+        function filterVoices(lang) {
+            currentFilter = lang;
+            updateVoiceList();
+            
+            // Update active button
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+        
+        // Update voice list display
+        function updateVoiceList() {
+            const listDiv = document.getElementById('voiceList');
+            const filteredVoices = currentFilter === 'all' 
+                ? voices 
+                : voices.filter(v => v.lang.startsWith(currentFilter));
+            
+            if (filteredVoices.length === 0) {
+                listDiv.innerHTML = '<p style="text-align: center; color: #666;">No voices found for this language</p>';
+                return;
+            }
+            
+            listDiv.innerHTML = filteredVoices.map((voice, index) => `
+                <div class="voice-item">
+                    <div class="voice-info">
+                        <div class="voice-name">${voice.name}</div>
+                        <div class="voice-lang">${voice.lang} • ${voice.localService ? 'Local' : 'Network'}</div>
+                    </div>
+                    <button class="test-btn" onclick="testVoice(${index})">🔊 Test</button>
+                </div>
+            `).join('');
+        }
+        
+        // Update voice select dropdown
+        function updateVoiceSelect() {
+            const select = document.getElementById('voiceSelect');
+            const langSelect = document.getElementById('languageSelect');
+            const selectedLang = langSelect.value;
+            
+            const filteredVoices = selectedLang === 'all' 
+                ? voices 
+                : voices.filter(v => v.lang.startsWith(selectedLang));
+            
+            select.innerHTML = filteredVoices.map((voice, index) => 
+                `<option value="${index}">${voice.name} (${voice.lang})</option>`
+            ).join('');
+        }
+        
+        // Test a specific voice
+        function testVoice(index) {
+            const voice = currentFilter === 'all' 
+                ? voices[index]
+                : voices.filter(v => v.lang.startsWith(currentFilter))[index];
+            
+            const text = sampleTexts[voice.lang.split('-')[0]] || sampleTexts['en-IN'];
+            speakWithVoice(text, voice);
+        }
+        
+        // Speak with selected voice
+        function speak() {
+            const select = document.getElementById('voiceSelect');
+            const text = document.getElementById('testText').value;
+            const voiceIndex = parseInt(select.value);
+            
+            if (!text) {
+                alert('Please enter some text to speak');
+                return;
+            }
+            
+            const langSelect = document.getElementById('languageSelect');
+            const selectedLang = langSelect.value;
+            const filteredVoices = selectedLang === 'all' 
+                ? voices 
+                : voices.filter(v => v.lang.startsWith(selectedLang));
+            
+            const voice = filteredVoices[voiceIndex];
+            speakWithVoice(text, voice);
+        }
+        
+        // Speak with specific voice
+        function speakWithVoice(text, voice) {
+            speechSynthesis.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.voice = voice;
+            utterance.rate = parseFloat(document.getElementById('rateSlider').value);
+            utterance.pitch = parseFloat(document.getElementById('pitchSlider').value);
+            
+            console.log('Speaking with:', voice.name, voice.lang);
+            speechSynthesis.speak(utterance);
+        }
+        
+        // Stop speaking
+        function stop() {
+            speechSynthesis.cancel();
+        }
+        
+        // Test all voices
+        function testAllVoices() {
+            const text = document.getElementById('testText').value;
+            if (!text) {
+                alert('Please enter some text to speak');
+                return;
+            }
+            
+            let index = 0;
+            function speakNext() {
+                if (index >= voices.length) return;
+                
+                const voice = voices[index];
+                const utterance = new SpeechSynthesisUtterance(`${voice.name}. ${text}`);
+                utterance.voice = voice;
+                utterance.rate = 1.0;
+                utterance.pitch = 1.0;
+                
+                utterance.onend = () => {
+                    index++;
+                    setTimeout(speakNext, 500);
+                };
+                
+                speechSynthesis.speak(utterance);
+            }
+            
+            speakNext();
+        }
+        
+        // Update language and sample text
+        document.getElementById('languageSelect').addEventListener('change', function() {
+            const lang = this.value;
+            if (lang !== 'all' && sampleTexts[lang]) {
+                document.getElementById('testText').value = sampleTexts[lang];
+            }
+            updateVoiceSelect();
+        });
+        
+        // Update rate display
+        document.getElementById('rateSlider').addEventListener('input', function() {
+            document.getElementById('rateValue').textContent = this.value;
+        });
+        
+        // Update pitch display
+        document.getElementById('pitchSlider').addEventListener('input', function() {
+            document.getElementById('pitchValue').textContent = this.value;
+        });
+        
+        // Initialize
+        loadVoices();
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = loadVoices;
+        }
+    </script>
+</body>
+</html>

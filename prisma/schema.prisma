@@ -1,0 +1,272 @@
+// Prisma Schema for AURIX AI Platform
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  password      String
+  name          String?
+  role          UserRole  @default(USER)
+  organizationId String?
+  organization  Organization? @relation(fields: [organizationId], references: [id])
+  
+  // Gmail OAuth Integration
+  gmailConnected      Boolean   @default(false)
+  gmailEmail          String?
+  gmailAccessToken    String?   @db.Text
+  gmailRefreshToken   String?   @db.Text
+  gmailTokenExpiry    DateTime?
+  
+  // User's own Google OAuth credentials
+  googleClientId      String?   @db.Text
+  googleClientSecret  String?   @db.Text
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  lastLoginAt   DateTime?
+  
+  agents        Agent[]
+  calls         Call[]
+  apiKeys       ApiKey[]
+  
+  @@index([email])
+  @@index([organizationId])
+}
+
+model Organization {
+  id            String    @id @default(cuid())
+  name          String
+  plan          Plan      @default(FREE)
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  users         User[]
+  agents        Agent[]
+  settings      Settings?
+  usage         Usage[]
+  
+  @@index([plan])
+}
+
+model Agent {
+  id              String    @id @default(cuid())
+  name            String
+  voiceModel      String    @default("nova")
+  language        String    @default("en-IN")
+  systemPrompt    String?   @db.Text
+  greeting        String?
+  businessType    String?
+  temperature     Float     @default(0.7)
+  maxTokens       Int       @default(150)
+  model           String    @default("openrouter/free")
+  
+  // Voice selection fields
+  voiceProvider   String    @default("gtts") // "gtts" or "browser"
+  voiceName       String?   // Browser voice name (e.g., "Microsoft Swara - Hindi (India)")
+  voiceLang       String?   // Browser voice language code
+  
+  status          AgentStatus @default(ACTIVE)
+  totalCalls      Int       @default(0)
+  
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organizationId  String?
+  organization    Organization? @relation(fields: [organizationId], references: [id])
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  calls           Call[]
+  knowledgeItems  KnowledgeItem[]
+  
+  @@index([userId])
+  @@index([organizationId])
+  @@index([status])
+}
+
+model Call {
+  id              String    @id @default(cuid())
+  callerPhone     String
+  agentId         String
+  agent           Agent     @relation(fields: [agentId], references: [id])
+  userId          String
+  user            User      @relation(fields: [userId], references: [id])
+  
+  status          CallStatus @default(INITIATED)
+  duration        Int       @default(0) // in seconds
+  transcript      Json?     // Array of messages
+  recording       String?   // S3 URL
+  
+  startedAt       DateTime  @default(now())
+  endedAt         DateTime?
+  
+  metadata        Json?     // Additional call data
+  
+  @@index([agentId])
+  @@index([userId])
+  @@index([status])
+  @@index([startedAt])
+}
+
+model KnowledgeItem {
+  id              String    @id @default(cuid())
+  type            KnowledgeType
+  name            String
+  content         String?   @db.Text
+  fileUrl         String?
+  metadata        Json?
+  
+  agentId         String
+  agent           Agent     @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  @@index([agentId])
+  @@index([type])
+}
+
+model Automation {
+  id              String    @id @default(cuid())
+  name            String
+  description     String?
+  trigger         String
+  action          String
+  config          Json?
+  enabled         Boolean   @default(true)
+  
+  userId          String
+  organizationId  String?
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  executions      AutomationExecution[]
+  
+  @@index([userId])
+  @@index([organizationId])
+  @@index([enabled])
+}
+
+model AutomationExecution {
+  id              String    @id @default(cuid())
+  automationId    String
+  automation      Automation @relation(fields: [automationId], references: [id], onDelete: Cascade)
+  
+  status          ExecutionStatus @default(PENDING)
+  input           Json?
+  output          Json?
+  error           String?   @db.Text
+  
+  executedAt      DateTime  @default(now())
+  completedAt     DateTime?
+  
+  @@index([automationId])
+  @@index([status])
+}
+
+model Settings {
+  id                    String    @id @default(cuid())
+  organizationId        String    @unique
+  organization          Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  
+  // Telephony
+  telephonyProvider     String?
+  telephonyAccountSid   String?
+  telephonyAuthToken    String?
+  
+  // Voice
+  voiceProvider         String?
+  voiceApiKey           String?
+  
+  // Webhooks
+  webhookCallStarted    String?
+  webhookCallEnded      String?
+  webhookAppointment    String?
+  
+  updatedAt             DateTime  @updatedAt
+}
+
+model ApiKey {
+  id              String    @id @default(cuid())
+  key             String    @unique
+  name            String?
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  lastUsedAt      DateTime?
+  expiresAt       DateTime?
+  
+  createdAt       DateTime  @default(now())
+  
+  @@index([userId])
+  @@index([key])
+}
+
+model Usage {
+  id              String    @id @default(cuid())
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  
+  date            DateTime  @default(now())
+  callMinutes     Int       @default(0)
+  apiCalls        Int       @default(0)
+  storageBytes    BigInt    @default(0)
+  
+  @@unique([organizationId, date])
+  @@index([organizationId])
+  @@index([date])
+}
+
+// Enums
+enum UserRole {
+  USER
+  ADMIN
+  OWNER
+}
+
+enum Plan {
+  FREE
+  STARTER
+  PRO
+  ENTERPRISE
+}
+
+enum AgentStatus {
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum CallStatus {
+  INITIATED
+  RINGING
+  ACTIVE
+  COMPLETED
+  FAILED
+  MISSED
+  TRANSFERRED
+}
+
+enum KnowledgeType {
+  DOCUMENT
+  FAQ
+  URL
+  TEXT
+}
+
+enum ExecutionStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
